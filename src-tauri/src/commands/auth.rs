@@ -108,7 +108,7 @@ pub fn get_current_user(token: String, db: State<'_, Database>) -> Result<Option
     }
 
     // 解码 payload (base64)
-    let payload = utils::decode_token_payload(parts[1])?;
+    let payload = utils::decode_token_payload(parts[1]).map_err(|e| e.to_string())?;
     let user_id = payload
         .get("uid")
         .and_then(|v| v.as_str())

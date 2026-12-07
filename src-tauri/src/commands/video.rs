@@ -159,7 +159,8 @@ pub async fn generate_subtitle(
         &title,
         &app,
     )
-    .await?;
+    .await
+    .map_err(|e| e.to_string())?;
 
     Ok(output_path.to_string_lossy().to_string())
 }

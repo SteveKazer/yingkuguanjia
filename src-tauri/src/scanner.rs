@@ -37,7 +37,7 @@ pub fn scan_directory(dir: &Path) -> anyhow::Result<Vec<MediaItem>> {
             title,
             file_path: path.to_string_lossy().to_string(),
             media_type: media_type.to_string(),
-            file_size,
+            file_size: file_size as i64,
             duration: 0.0,
             resolution: None,
             codec: None,

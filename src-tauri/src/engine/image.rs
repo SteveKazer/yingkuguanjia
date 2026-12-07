@@ -127,13 +127,14 @@ pub fn edit_image(
             DynamicImage::ImageLuma8(img.to_luma8())
         }
         "invert" => {
-            let mut inverted = img.clone();
+            let rgb = img.to_rgb8();
+            let mut inverted = rgb.clone();
             for pixel in inverted.pixels_mut() {
-                pixel.0[0] = 255 - pixel.0[0];
-                pixel.0[1] = 255 - pixel.0[1];
-                pixel.0[2] = 255 - pixel.0[2];
+                pixel[0] = 255 - pixel[0];
+                pixel[1] = 255 - pixel[1];
+                pixel[2] = 255 - pixel[2];
             }
-            inverted
+            DynamicImage::ImageRgb8(inverted)
         }
         _ => img,
     };

@@ -24,10 +24,10 @@ pub async fn transcode(
     // 编码器
     if let Some(c) = codec {
         match c.to_lowercase().as_str() {
-            "h264" | "x264" => cmd.arg("-c:v").arg("libx264"),
-            "h265" | "x265" | "hevc" => cmd.arg("-c:v").arg("libx265"),
-            "vp9" => cmd.arg("-c:v").arg("libvpx-vp9"),
-            "av1" => cmd.arg("-c:v").arg("libaom-av1"),
+            "h264" | "x264" => { cmd.arg("-c:v").arg("libx264"); }
+            "h265" | "x265" | "hevc" => { cmd.arg("-c:v").arg("libx265"); }
+            "vp9" => { cmd.arg("-c:v").arg("libvpx-vp9"); }
+            "av1" => { cmd.arg("-c:v").arg("libaom-av1"); }
             _ => {}
         }
     }
