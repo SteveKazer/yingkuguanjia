@@ -1,5 +1,3 @@
-use std::path::PathBuf;
-
 use crate::db::Database;
 use crate::models::{MediaItem, TranscodeRequest, TranscodeResult, DedupResult};
 use crate::engine;
