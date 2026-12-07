@@ -99,7 +99,7 @@ pub fn edit_image(
     operation: &str,
     params: &serde_json::Value,
 ) -> Result<()> {
-    let img = image::open(path)?;
+    let mut img = image::open(path)?;
 
     let result = match operation {
         "resize" => {

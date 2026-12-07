@@ -42,18 +42,20 @@ pub async fn transcode(
 
     cmd.arg(output);
 
+    let input_owned = input.to_path_buf();
+    let output_owned = output.to_path_buf();
+
     // 异步执行
     let app_clone = app.clone();
-    let output_clone = output.to_path_buf();
     tauri::async_runtime::spawn(async move {
-        log::info!("开始转码: {:?} -> {:?}", input, output);
+        log::info!("开始转码: {:?} -> {:?}", input_owned, output_owned);
         match cmd.output() {
             Ok(result) => {
                 if result.status.success() {
-                    log::info!("转码完成: {:?}", output_clone);
+                    log::info!("转码完成: {:?}", output_owned);
                     let _ = app_clone.emit("transcode-progress", serde_json::json!({
                         "status": "completed",
-                        "output": output_clone.to_string_lossy()
+                        "output": output_owned.to_string_lossy()
                     }));
                 } else {
                     log::error!("转码失败: {}", String::from_utf8_lossy(&result.stderr));
