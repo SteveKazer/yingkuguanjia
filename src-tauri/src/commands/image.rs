@@ -144,7 +144,7 @@ pub fn import_image(
     )
     .map_err(|e| e.to_string())?;
 
-    Ok(db.conn.last_insert_rowid())
+    Ok(db.last_insert_rowid())
 }
 
 #[tauri::command]

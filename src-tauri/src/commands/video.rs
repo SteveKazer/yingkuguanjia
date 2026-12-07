@@ -234,6 +234,6 @@ pub fn import_video(
     )
     .map_err(|e| e.to_string())?;
 
-    let id = db.conn.last_insert_rowid();
+    let id = db.last_insert_rowid();
     Ok(id)
 }

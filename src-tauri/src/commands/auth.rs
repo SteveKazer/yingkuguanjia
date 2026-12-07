@@ -73,7 +73,7 @@ pub fn register(req: RegisterRequest, db: State<'_, Database>) -> Result<LoginRe
     )
     .map_err(|e| e.to_string())?;
 
-    let user_id = db.conn.last_insert_rowid();
+    let user_id = db.last_insert_rowid();
 
     let user = User {
         id: Some(user_id),

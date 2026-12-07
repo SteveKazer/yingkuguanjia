@@ -1,39 +1,47 @@
 use anyhow::Result;
-use rusqlite::{Connection, params};
+use rusqlite::Connection;
 use std::path::Path;
+use std::sync::Mutex;
 
 pub struct Database {
-    pub conn: Connection,
+    pub conn: Mutex<Connection>,
 }
 
 impl Database {
     pub fn open(path: &Path) -> Result<Self> {
         let conn = Connection::open(path)?;
         conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;")?;
-        Ok(Self { conn })
+        Ok(Self {
+            conn: Mutex::new(conn),
+        })
     }
 
     pub fn execute(&self, sql: &str, params: &[&dyn rusqlite::ToSql]) -> Result<usize> {
-        Ok(self.conn.execute(sql, params)?)
+        let conn = self.conn.lock().unwrap();
+        Ok(conn.execute(sql, params)?)
     }
 
     pub fn query(&self, sql: &str, params: &[&dyn rusqlite::ToSql]) -> Result<Vec<rusqlite::Row>> {
-        use rusqlite:: Rows;
-        let mut stmt = self.conn.prepare(sql)?;
+        let conn = self.conn.lock().unwrap();
+        let mut stmt = conn.prepare(sql)?;
         let rows = stmt.query(params)?;
         Ok(rows.into_iter().map(|r| r.unwrap()).collect())
     }
 
     pub fn query_one(&self, sql: &str, params: &[&dyn rusqlite::ToSql]) -> Option<rusqlite::Row> {
-        use rusqlite::Rows;
-        let mut stmt = self.conn.prepare(sql).ok()?;
+        let conn = self.conn.lock().unwrap();
+        let mut stmt = conn.prepare(sql).ok()?;
         let mut rows = stmt.query(params).ok()?;
         rows.next().ok().flatten()
+    }
+
+    pub fn last_insert_rowid(&self) -> i64 {
+        self.conn.lock().unwrap().last_insert_rowid()
     }
 }
 
 pub fn migrate(db: &Database) -> Result<()> {
-    db.conn.execute_batch(
+    db.conn.lock().unwrap().execute_batch(
         "
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -1,5 +1,5 @@
 use anyhow::Result;
-use image::{DynamicImage, GenericImageView, ImageError};
+use image::DynamicImage;
 use std::path::Path;
 use tauri::AppHandle;
 

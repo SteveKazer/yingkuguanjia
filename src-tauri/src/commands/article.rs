@@ -78,5 +78,5 @@ pub fn import_article(
     )
     .map_err(|e| e.to_string())?;
 
-    Ok(db.conn.last_insert_rowid())
+    Ok(db.last_insert_rowid())
 }

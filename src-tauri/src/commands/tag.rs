@@ -30,7 +30,7 @@ pub fn create_tag(name: String, color: Option<String>, parent_id: Option<i64>, d
     )
     .map_err(|e| e.to_string())?;
 
-    Ok(db.conn.last_insert_rowid())
+    Ok(db.last_insert_rowid())
 }
 
 #[tauri::command]
@@ -49,7 +49,7 @@ pub fn assign_tag(media_id: i64, tag_id: i64, db: State<'_, Database>) -> Result
     ).ok_or_else(|| "媒体项不存在".to_string())?;
 
     let existing: Option<String> = row.get(0).unwrap();
-    let tag_ids: Vec<String> = existing
+    let mut tag_ids: Vec<String> = existing
         .unwrap_or_default()
         .split(',')
         .filter(|s| !s.is_empty())
