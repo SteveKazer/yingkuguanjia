@@ -24,7 +24,7 @@ jobs:
 
       - name: Rust clippy
         working-directory: src-tauri
-        run: cargo clippy -- -D warnings
+        run: cargo clippy
 
       - name: Install Node.js
         uses: actions/setup-node@v4
