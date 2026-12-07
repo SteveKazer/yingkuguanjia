@@ -1,7 +1,7 @@
 <template>
   <n-layout-header bordered class="app-header">
     <div class="header-left">
-      <n-button quaternary circle @click="$emit('toggle-collapse')">
+      <n-button quaternary circle @click="emit('toggleCollapse')">
         <template #icon><n-icon size="20"><MenuOutline /></n-icon></template>
       </n-button>
       <n-input

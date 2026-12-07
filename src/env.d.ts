@@ -5,3 +5,7 @@ declare module "*.vue" {
   const component: DefineComponent<{}, {}, any>;
   export default component;
 }
+
+declare module "naive-ui";
+declare module "@vicons/ionicons5";
+declare module "@vicons/*";

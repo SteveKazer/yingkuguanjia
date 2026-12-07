@@ -2,7 +2,7 @@
   <div class="history-view">
     <n-card :bordered="false">
       <n-space justify="space-between" align="center" style="margin-bottom: 16px">
-        <n-title>历史记录</n-title>
+        <h2 style="margin: 0; font-size: 18px">历史记录</h2>
         <n-button @click="handleClear" :disabled="history.length === 0">清空历史</n-button>
       </n-space>
       <n-spin :show="loading">

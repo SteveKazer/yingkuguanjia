@@ -1,7 +1,6 @@
 <template>
   <div class="feedback-view">
-    <n-card :bordered="false">
-      <n-title>反馈</n-title>
+      <n-card title="反馈" :bordered="false">
       <n-form label-placement="top" style="margin-top: 20px">
         <n-form-item label="反馈类型">
           <n-select v-model:value="form.type" :options="typeOptions" />
@@ -17,7 +16,7 @@
 
 <script setup lang="ts">
 import { ref, reactive } from "vue";
-import { NCard, NTitle, NForm, NFormItem, NSelect, NInput, NButton, useMessage } from "naive-ui";
+import { NCard, NForm, NFormItem, NSelect, NInput, NButton, useMessage } from "naive-ui";
 
 const message = useMessage();
 const form = reactive({ type: "suggestion", content: "" });

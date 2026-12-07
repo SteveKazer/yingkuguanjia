@@ -1,7 +1,6 @@
 <template>
   <div class="gallery-view">
-    <n-card :bordered="false">
-      <n-title>画廊</n-title>
+      <n-card title="画廊" :bordered="false">
       <n-spin :show="loading">
         <n-grid :cols="3" :x-gap="16" :y-gap="16" responsive="screen" style="margin-top: 16px">
           <n-gi v-for="g in galleries" :key="g.id">
@@ -22,7 +21,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { NCard, NTitle, NSpin, NGrid, NGi, NEmpty, NIcon } from "naive-ui";
+import { NCard, NSpin, NGrid, NGi, NEmpty, NIcon } from "naive-ui";
 import { ColorPaletteOutline } from "@vicons/ionicons5";
 import { invoke } from "@tauri-apps/api/core";
 import type { Gallery } from "@/types/media";

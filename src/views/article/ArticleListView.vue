@@ -1,7 +1,6 @@
 <template>
   <div class="article-list-view">
-    <n-card :bordered="false">
-      <n-title>文章</n-title>
+      <n-card title="文章" :bordered="false">
       <n-spin :show="loading">
         <n-grid :cols="2" :x-gap="20" :y-gap="20" responsive="screen" style="margin-top: 16px">
           <n-gi v-for="article in articles" :key="article.id">
@@ -24,7 +23,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
-import { NCard, NTitle, NSpin, NGrid, NGi, NTag, NEmpty } from "naive-ui";
+import { NCard, NSpin, NGrid, NGi, NTag, NEmpty } from "naive-ui";
 import { invoke } from "@tauri-apps/api/core";
 import type { Article } from "@/types/media";
 

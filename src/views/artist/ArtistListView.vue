@@ -1,7 +1,6 @@
 <template>
   <div class="artist-list-view">
-    <n-card :bordered="false">
-      <n-title>艺术家</n-title>
+      <n-card title="艺术家" :bordered="false">
       <n-spin :show="loading">
         <n-grid :cols="4" :x-gap="16" :y-gap="16" responsive="screen" style="margin-top: 16px">
           <n-gi v-for="artist in artists" :key="artist.id">
@@ -22,7 +21,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
-import { NCard, NTitle, NSpin, NGrid, NGi, NEmpty, NIcon } from "naive-ui";
+import { NCard, NSpin, NGrid, NGi, NEmpty, NIcon } from "naive-ui";
 import { PeopleOutline } from "@vicons/ionicons5";
 import { invoke } from "@tauri-apps/api/core";
 import type { Artist } from "@/types/media";

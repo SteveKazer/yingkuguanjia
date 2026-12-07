@@ -130,3 +130,18 @@ export interface DedupResult {
   duplicates_found: number;
   duplicates: [number, number][];
 }
+
+export interface Favorite {
+  id?: number;
+  user_id: number;
+  media_id: number;
+  created_at?: string;
+}
+
+export interface HistoryItem {
+  id?: number;
+  user_id: number;
+  media_id: number;
+  action: string;
+  created_at?: string;
+}

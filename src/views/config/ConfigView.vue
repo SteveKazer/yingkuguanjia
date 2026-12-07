@@ -1,7 +1,6 @@
 <template>
   <div class="config-view">
-    <n-card :bordered="false">
-      <n-title>设置</n-title>
+      <n-card title="设置" :bordered="false">
       <n-form label-placement="left" :label-width="120" style="margin-top: 20px">
         <n-form-item label="默认扫描路径">
           <n-input v-model:value="config.scan_paths" placeholder="多个路径用逗号分隔" />
@@ -25,7 +24,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from "vue";
-import { NCard, NTitle, NForm, NFormItem, NInput, NInputNumber, NSelect, NButton, useMessage } from "naive-ui";
+import { NCard, NForm, NFormItem, NInput, NInputNumber, NSelect, NButton, useMessage } from "naive-ui";
 import { useConfigStore } from "@/stores/config";
 
 const message = useMessage();

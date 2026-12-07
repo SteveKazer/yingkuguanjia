@@ -1,7 +1,6 @@
 <template>
   <div class="license-view">
-    <n-card :bordered="false">
-      <n-title>许可证</n-title>
+      <n-card title="许可证" :bordered="false">
       <n-spin :show="loading">
         <n-space vertical style="margin-top: 20px">
           <n-alert :type="hasLicense ? 'success' : 'warning'" :title="hasLicense ? '已激活' : '未激活'">
@@ -19,7 +18,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { NCard, NTitle, NSpin, NSpace, NAlert, NInput, NButton } from "naive-ui";
+import { NCard, NSpin, NSpace, NAlert, NInput, NButton } from "naive-ui";
 import { invoke } from "@tauri-apps/api/core";
 import { useMessage } from "naive-ui";
 

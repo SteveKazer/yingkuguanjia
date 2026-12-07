@@ -1,7 +1,6 @@
 <template>
   <div class="favorites-view">
-    <n-card :bordered="false">
-      <n-title>收藏</n-title>
+      <n-card title="收藏" :bordered="false">
       <n-spin :show="loading">
         <n-grid :cols="4" :x-gap="12" :y-gap="12" responsive="screen" style="margin-top: 16px">
           <n-gi v-for="fav in favorites" :key="fav.id">
@@ -21,7 +20,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { NCard, NTitle, NSpin, NGrid, NGi, NEmpty, NIcon } from "naive-ui";
+import { NCard, NSpin, NGrid, NGi, NEmpty, NIcon } from "naive-ui";
 import { StarOutline } from "@vicons/ionicons5";
 import { invoke } from "@tauri-apps/api/core";
 import type { Favorite } from "@/types/media";

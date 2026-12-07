@@ -12,7 +12,7 @@
             转码
           </n-button>
           <n-button @click="showSubtitle = true" :disabled="!video">
-            <template #icon><n-icon><CaptionsOutline /></n-icon></template>
+            <template #icon><n-icon><DocumentTextOutline /></n-icon></template>
             字幕
           </n-button>
         </n-space>
@@ -87,7 +87,7 @@ import { ref, computed, onMounted, reactive } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { NCard, NSpace, NButton, NIcon, NSpin, NEmpty, NDescriptions, NDescriptionsItem, NRate, NModal, NForm, NFormItem, NSelect, NInputNumber, NAlert } from "naive-ui";
-import { ArrowBackOutline, SwapHorizontalOutline, CaptionsOutline } from "@vicons/ionicons5";
+import { ArrowBackOutline, SwapHorizontalOutline, DocumentTextOutline } from "@vicons/ionicons5";
 import { useMediaStore } from "@/stores/media";
 import { invoke } from "@tauri-apps/api/core";
 import type { TranscodeResult } from "@/types/media";

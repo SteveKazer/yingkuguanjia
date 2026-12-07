@@ -27,7 +27,6 @@ import { ref, computed, h, onMounted } from "vue";
 import { NCard, NSpace, NButton, NIcon, NSpin, NEmpty, NModal, NInput, NDataTable, NTag } from "naive-ui";
 import { AddOutline } from "@vicons/ionicons5";
 import { useMediaStore } from "@/stores/media";
-import type { DataTableColumns } from "naive-ui";
 
 const mediaStore = useMediaStore();
 const showImport = ref(false);
@@ -36,7 +35,7 @@ const importing = ref(false);
 
 const music = computed(() => mediaStore.mediaList.filter(m => m.media_type === "audio"));
 
-const columns: DataTableColumns = [
+const columns: any[] = [
   { title: "标题", key: "title" },
   { title: "大小", key: "file_size", render: (row: any) => mediaStore.formatSize(row.file_size) },
   { title: "时长", key: "duration", render: (row: any) => {
