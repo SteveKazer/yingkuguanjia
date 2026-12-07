@@ -1,0 +1,15 @@
+pub mod media;
+pub mod video;
+pub mod image;
+pub mod music;
+pub mod article;
+pub mod novel;
+pub mod artist;
+pub mod gallery;
+pub mod tag;
+pub mod favorites;
+pub mod history;
+pub mod auth;
+pub mod config;
+pub mod license;
+pub mod system;
