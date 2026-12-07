@@ -1,8 +1,8 @@
 use anyhow::Result;
-use sha2::{Digest, Sha256};
+use argon2::{Algorithm, Argon2, Params, Version};
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
-use argon2::{Argon2, Algorithm, Version, Params};
 use rand::RngCore;
+use sha2::{Digest, Sha256};
 
 /// 文件哈希 (SHA-256, 采样快速哈希)
 pub fn file_hash(path: &std::path::Path) -> String {
@@ -83,7 +83,9 @@ pub fn generate_token(user_id: i64, username: &str) -> String {
 }
 
 /// 解码 JWT payload
-pub fn decode_token_payload(payload_b64: &str) -> Result<serde_json::Map<String, serde_json::Value>, anyhow::Error> {
+pub fn decode_token_payload(
+    payload_b64: &str,
+) -> Result<serde_json::Map<String, serde_json::Value>, anyhow::Error> {
     let decoded = B64.decode(payload_b64)?;
     let json: serde_json::Value = serde_json::from_slice(&decoded)?;
     match json {

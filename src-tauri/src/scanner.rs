@@ -13,9 +13,13 @@ pub fn scan_directory(dir: &Path) -> anyhow::Result<Vec<MediaItem>> {
 
         let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
         let media_type = match ext.to_lowercase().as_str() {
-            "mp4" | "mkv" | "avi" | "mov" | "wmv" | "flv" | "webm" | "m4v" | "mpg" | "mpeg" | "ts" | "m2ts" => "video",
-            "jpg" | "jpeg" | "png" | "gif" | "bmp" | "webp" | "tiff" | "tif" | "svg" | "ico" | "heic" => "image",
-            "mp3" | "flac" | "wav" | "aac" | "ogg" | "m4a" | "wma" | "opus" | "aiff" | "alac" => "audio",
+            "mp4" | "mkv" | "avi" | "mov" | "wmv" | "flv" | "webm" | "m4v" | "mpg" | "mpeg"
+            | "ts" | "m2ts" => "video",
+            "jpg" | "jpeg" | "png" | "gif" | "bmp" | "webp" | "tiff" | "tif" | "svg" | "ico"
+            | "heic" => "image",
+            "mp3" | "flac" | "wav" | "aac" | "ogg" | "m4a" | "wma" | "opus" | "aiff" | "alac" => {
+                "audio"
+            }
             _ => continue,
         };
 
