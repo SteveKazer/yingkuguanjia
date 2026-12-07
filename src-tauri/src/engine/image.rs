@@ -128,7 +128,11 @@ pub fn edit_image(
         }
         "invert" => {
             let mut inverted = img.clone();
-            image::imageops::colorinvert(&mut inverted);
+            for pixel in inverted.pixels_mut() {
+                pixel.0[0] = 255 - pixel.0[0];
+                pixel.0[1] = 255 - pixel.0[1];
+                pixel.0[2] = 255 - pixel.0[2];
+            }
             inverted
         }
         _ => img,

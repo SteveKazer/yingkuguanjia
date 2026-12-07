@@ -27,8 +27,12 @@ impl Database {
     {
         let conn = self.conn.lock().unwrap();
         let mut stmt = conn.prepare(sql)?;
-        let results = stmt.query_map(params, f)?;
-        results.collect()
+        let mut rows = stmt.query(params)?;
+        let mut result = Vec::new();
+        while let Ok(Some(row)) = rows.next() {
+            result.push(f(&row));
+        }
+        Ok(result)
     }
 
     pub fn query_one<F, T>(&self, sql: &str, params: &[&dyn rusqlite::ToSql], f: F) -> Option<T>
