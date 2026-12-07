@@ -10,50 +10,45 @@ pub fn get_article_list(
 ) -> Result<Vec<Article>, String> {
     let offset = offset.unwrap_or(0);
     let limit = limit.unwrap_or(50).min(200);
-    let rows = db
-        .query(
-            "SELECT * FROM articles ORDER BY created_at DESC LIMIT ?1 OFFSET ?2",
-            &[&limit as &dyn rusqlite::ToSql, &offset],
-        )
-        .map_err(|e| e.to_string())?;
-
-    use rusqlite::Row;
-    Ok(rows.into_iter().map(|r| Article {
-        id: Some(r.get(0).unwrap()),
-        title: r.get(1).unwrap(),
-        content: r.get(2).unwrap(),
-        author: r.get(3).unwrap(),
-        cover_path: r.get(4).unwrap(),
-        tags: r.get(5).unwrap(),
-        word_count: r.get(6).unwrap(),
-        created_at: r.get(7).unwrap(),
-        updated_at: r.get(8).unwrap(),
-    }).collect())
+    db.query_map(
+        "SELECT * FROM articles ORDER BY created_at DESC LIMIT ?1 OFFSET ?2",
+        &[&limit as &dyn rusqlite::ToSql, &offset],
+        |r| {
+            Article {
+                id: Some(r.get(0).unwrap()),
+                title: r.get(1).unwrap(),
+                content: r.get(2).unwrap(),
+                author: r.get(3).unwrap(),
+                cover_path: r.get(4).unwrap(),
+                tags: r.get(5).unwrap(),
+                word_count: r.get(6).unwrap(),
+                created_at: r.get(7).unwrap(),
+                updated_at: r.get(8).unwrap(),
+            }
+        },
+    )
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub fn get_article_detail(id: i64, db: State<'_, Database>) -> Result<Option<Article>, String> {
-    let row = db.query_one(
+    Ok(db.query_one(
         "SELECT * FROM articles WHERE id = ?1",
         &[&id as &dyn rusqlite::ToSql],
-    );
-    match row {
-        Some(row) => {
-            use rusqlite::Row;
-            Ok(Some(Article {
-                id: Some(row.get(0).unwrap()),
-                title: row.get(1).unwrap(),
-                content: row.get(2).unwrap(),
-                author: row.get(3).unwrap(),
-                cover_path: row.get(4).unwrap(),
-                tags: row.get(5).unwrap(),
-                word_count: row.get(6).unwrap(),
-                created_at: row.get(7).unwrap(),
-                updated_at: row.get(8).unwrap(),
-            }))
-        }
-        None => Ok(None),
-    }
+        |r| {
+            Article {
+                id: Some(r.get(0).unwrap()),
+                title: r.get(1).unwrap(),
+                content: r.get(2).unwrap(),
+                author: r.get(3).unwrap(),
+                cover_path: r.get(4).unwrap(),
+                tags: r.get(5).unwrap(),
+                word_count: r.get(6).unwrap(),
+                created_at: r.get(7).unwrap(),
+                updated_at: r.get(8).unwrap(),
+            }
+        },
+    ))
 }
 
 #[tauri::command]

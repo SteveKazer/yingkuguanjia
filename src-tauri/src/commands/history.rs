@@ -5,21 +5,20 @@ use tauri::State;
 #[tauri::command]
 pub fn get_history(user_id: i64, limit: Option<i64>, db: State<'_, Database>) -> Result<Vec<HistoryItem>, String> {
     let limit = limit.unwrap_or(100).min(500);
-    let rows = db
-        .query(
-            "SELECT * FROM history WHERE user_id = ?1 ORDER BY created_at DESC LIMIT ?2",
-            &[&user_id as &dyn rusqlite::ToSql, &limit],
-        )
-        .map_err(|e| e.to_string())?;
-
-    use rusqlite::Row;
-    Ok(rows.into_iter().map(|r| HistoryItem {
-        id: Some(r.get(0).unwrap()),
-        user_id: r.get(1).unwrap(),
-        media_id: r.get(2).unwrap(),
-        action: r.get(3).unwrap(),
-        created_at: r.get(4).unwrap(),
-    }).collect())
+    db.query_map(
+        "SELECT * FROM history WHERE user_id = ?1 ORDER BY created_at DESC LIMIT ?2",
+        &[&user_id as &dyn rusqlite::ToSql, &limit],
+        |r| {
+            HistoryItem {
+                id: Some(r.get(0).unwrap()),
+                user_id: r.get(1).unwrap(),
+                media_id: r.get(2).unwrap(),
+                action: r.get(3).unwrap(),
+                created_at: r.get(4).unwrap(),
+            }
+        },
+    )
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

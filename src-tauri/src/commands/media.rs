@@ -87,33 +87,31 @@ pub fn get_media_list(
     let limit = limit.unwrap_or(50).min(200);
 
     let rows = if let Some(mt) = media_type {
-        db.query(
+        db.query_map(
             "SELECT * FROM media_items WHERE media_type = ?1 ORDER BY created_at DESC LIMIT ?2 OFFSET ?3",
             &[&mt as &dyn rusqlite::ToSql, &limit, &offset],
+            |r| row_to_media_item(r),
         )
         .map_err(|e| e.to_string())?
     } else {
-        db.query(
+        db.query_map(
             "SELECT * FROM media_items ORDER BY created_at DESC LIMIT ?1 OFFSET ?2",
             &[&limit, &offset],
+            |r| row_to_media_item(r),
         )
         .map_err(|e| e.to_string())?
     };
 
-    Ok(rows_to_media_items(rows))
+    Ok(rows)
 }
 
 #[tauri::command]
 pub fn get_media_detail(id: i64, db: State<'_, Database>) -> Result<Option<MediaItem>, String> {
-    let row = db.query_one(
+    Ok(db.query_one(
         "SELECT * FROM media_items WHERE id = ?1",
         &[&id as &dyn rusqlite::ToSql],
-    );
-
-    match row {
-        Some(row) => Ok(Some(row_to_media_item(row))),
-        None => Ok(None),
-    }
+        |r| row_to_media_item(r),
+    ))
 }
 
 #[tauri::command]
@@ -136,35 +134,45 @@ pub fn move_media(id: i64, new_path: String, db: State<'_, Database>) -> Result<
 #[tauri::command]
 pub fn search_media(query: String, db: State<'_, Database>) -> Result<Vec<MediaItem>, String> {
     let like = format!("%{}%", query);
-    let rows = db.query(
+    db.query_map(
         "SELECT * FROM media_items WHERE title LIKE ?1 OR description LIKE ?1 ORDER BY created_at DESC",
         &[&like as &dyn rusqlite::ToSql],
+        |r| row_to_media_item(r),
     )
-    .map_err(|e| e.to_string())?;
-
-    Ok(rows_to_media_items(rows))
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub fn get_media_stats(db: State<'_, Database>) -> Result<MediaStats, String> {
     let total: i64 = db
-        .query_one("SELECT COUNT(*) FROM media_items", &[])
-        .and_then(|r| r.get(0))
-        .map_err(|e| e.to_string())?;
+        .query_one("SELECT COUNT(*) FROM media_items", &[], |r| {
+            r.get::<_, i64>(0).unwrap()
+        })
+        .unwrap_or(0);
 
     let total_size: i64 = db
-        .query_one("SELECT COALESCE(SUM(file_size), 0) FROM media_items", &[])
-        .and_then(|r| r.get(0))
-        .map_err(|e| e.to_string())?;
+        .query_one(
+            "SELECT COALESCE(SUM(file_size), 0) FROM media_items",
+            &[],
+            |r| r.get::<_, i64>(0).unwrap(),
+        )
+        .unwrap_or(0);
 
     let mut by_type = std::collections::HashMap::new();
     let rows = db
-        .query("SELECT media_type, COUNT(*) FROM media_items GROUP BY media_type", &[])
+        .query_map(
+            "SELECT media_type, COUNT(*) FROM media_items GROUP BY media_type",
+            &[],
+            |r| {
+                let mt: String = r.get(0).unwrap();
+                let count: i64 = r.get(1).unwrap();
+                (mt, count as usize)
+            },
+        )
         .map_err(|e| e.to_string())?;
-    for row in rows {
-        let mt: String = row.get(0).unwrap();
-        let count: i64 = row.get(1).unwrap();
-        by_type.insert(mt, count as usize);
+
+    for (mt, count) in rows {
+        by_type.insert(mt, count);
     }
 
     Ok(MediaStats {
@@ -174,11 +182,7 @@ pub fn get_media_stats(db: State<'_, Database>) -> Result<MediaStats, String> {
     })
 }
 
-fn rows_to_media_items(rows: Vec<rusqlite::Row>) -> Vec<MediaItem> {
-    rows.into_iter().map(row_to_media_item).collect()
-}
-
-fn row_to_media_item(row: rusqlite::Row) -> MediaItem {
+fn row_to_media_item(row: &rusqlite::Row) -> MediaItem {
     MediaItem {
         id: Some(row.get(0).unwrap()),
         title: row.get(1).unwrap(),

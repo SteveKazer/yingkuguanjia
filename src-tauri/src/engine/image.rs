@@ -109,7 +109,12 @@ pub fn edit_image(
         }
         "rotate" => {
             let angle = params["angle"].as_f64().unwrap_or(0.0);
-            img.rotate(angle as f32)
+            match angle {
+                90.0 => img.rotate90(),
+                180.0 => img.rotate180(),
+                270.0 => img.rotate270(),
+                _ => img,
+            }
         }
         "crop" => {
             let x = params["x"].as_u64().unwrap_or(0) as u32;
@@ -118,10 +123,13 @@ pub fn edit_image(
             let h = params["height"].as_u64().unwrap_or(0) as u32;
             img.crop(x, y, w, h)
         }
-        "grayscale" => img.to_luma8().to_rgb8(),
+        "grayscale" => {
+            DynamicImage::ImageLuma8(img.to_luma8())
+        }
         "invert" => {
-            use image::imageops::ColorMap;
-            img.color_invert()
+            let mut inverted = img.clone();
+            image::imageops::colorinvert(&mut inverted);
+            inverted
         }
         _ => img,
     };

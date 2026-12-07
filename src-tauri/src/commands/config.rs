@@ -3,14 +3,11 @@ use tauri::State;
 
 #[tauri::command]
 pub fn get_config(key: String, db: State<'_, Database>) -> Result<Option<String>, String> {
-    let row = db.query_one(
+    Ok(db.query_one(
         "SELECT value FROM config WHERE key = ?1",
         &[&key as &dyn rusqlite::ToSql],
-    );
-    match row {
-        Some(row) => Ok(Some(row.get(0).unwrap())),
-        None => Ok(None),
-    }
+        |r| r.get::<_, String>(0).unwrap(),
+    ))
 }
 
 #[tauri::command]

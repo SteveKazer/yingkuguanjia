@@ -1,15 +1,11 @@
-use tauri::State;
-
 #[tauri::command]
-pub fn open_file(path: String, app: tauri::AppHandle) -> Result<(), String> {
-    app.shell()
-        .open(path, None)
-        .map_err(|e| e.to_string())?;
+pub fn open_file(path: String, _app: tauri::AppHandle) -> Result<(), String> {
+    open_path(&path)?;
     Ok(())
 }
 
 #[tauri::command]
-pub fn open_folder(path: String, app: tauri::AppHandle) -> Result<(), String> {
+pub fn open_folder(path: String, _app: tauri::AppHandle) -> Result<(), String> {
     // 打开文件所在目录
     let dir = std::path::Path::new(&path)
         .parent()
@@ -17,9 +13,32 @@ pub fn open_folder(path: String, app: tauri::AppHandle) -> Result<(), String> {
         .to_string_lossy()
         .to_string();
 
-    app.shell()
-        .open(dir, None)
-        .map_err(|e| e.to_string())?;
+    open_path(&dir)?;
+    Ok(())
+}
+
+fn open_path(path: &str) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("explorer")
+            .arg(path)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(path)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    #[cfg(target_os = "linux")]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(path)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
     Ok(())
 }
 

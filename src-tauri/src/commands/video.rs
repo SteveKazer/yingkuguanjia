@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use crate::db::Database;
 use crate::models::{MediaItem, TranscodeRequest, TranscodeResult, DedupResult};
 use crate::engine;
@@ -11,75 +13,69 @@ pub fn get_video_list(
 ) -> Result<Vec<MediaItem>, String> {
     let offset = offset.unwrap_or(0);
     let limit = limit.unwrap_or(50).min(200);
-    let rows = db
-        .query(
-            "SELECT * FROM media_items WHERE media_type = 'video' ORDER BY created_at DESC LIMIT ?1 OFFSET ?2",
-            &[&limit as &dyn rusqlite::ToSql, &offset],
-        )
-        .map_err(|e| e.to_string())?;
-    Ok(rows.into_iter().map(|r| {
-        use rusqlite::Row;
-        MediaItem {
-            id: Some(r.get(0).unwrap()),
-            title: r.get(1).unwrap(),
-            file_path: r.get(2).unwrap(),
-            media_type: r.get(3).unwrap(),
-            file_size: r.get(4).unwrap(),
-            duration: r.get(5).unwrap(),
-            resolution: r.get(6).unwrap(),
-            codec: r.get(7).unwrap(),
-            bitrate: r.get(8).unwrap(),
-            description: r.get(9).unwrap(),
-            rating: r.get(10).unwrap(),
-            year: r.get(11).unwrap(),
-            season: r.get(12).unwrap(),
-            episode: r.get(13).unwrap(),
-            artist_id: r.get(14).unwrap(),
-            tag_ids: r.get(15).unwrap(),
-            cover_path: r.get(16).unwrap(),
-            thumbnail_path: r.get(17).unwrap(),
-            hash: r.get(18).unwrap(),
-            created_at: r.get(19).unwrap(),
-            updated_at: r.get(20).unwrap(),
-        }
-    }).collect())
+    db.query_map(
+        "SELECT * FROM media_items WHERE media_type = 'video' ORDER BY created_at DESC LIMIT ?1 OFFSET ?2",
+        &[&limit as &dyn rusqlite::ToSql, &offset],
+        |r| {
+            MediaItem {
+                id: Some(r.get(0).unwrap()),
+                title: r.get(1).unwrap(),
+                file_path: r.get(2).unwrap(),
+                media_type: r.get(3).unwrap(),
+                file_size: r.get(4).unwrap(),
+                duration: r.get(5).unwrap(),
+                resolution: r.get(6).unwrap(),
+                codec: r.get(7).unwrap(),
+                bitrate: r.get(8).unwrap(),
+                description: r.get(9).unwrap(),
+                rating: r.get(10).unwrap(),
+                year: r.get(11).unwrap(),
+                season: r.get(12).unwrap(),
+                episode: r.get(13).unwrap(),
+                artist_id: r.get(14).unwrap(),
+                tag_ids: r.get(15).unwrap(),
+                cover_path: r.get(16).unwrap(),
+                thumbnail_path: r.get(17).unwrap(),
+                hash: r.get(18).unwrap(),
+                created_at: r.get(19).unwrap(),
+                updated_at: r.get(20).unwrap(),
+            }
+        },
+    )
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub fn get_video_detail(id: i64, db: State<'_, Database>) -> Result<Option<MediaItem>, String> {
-    let row = db.query_one(
+    Ok(db.query_one(
         "SELECT * FROM media_items WHERE id = ?1 AND media_type = 'video'",
         &[&id as &dyn rusqlite::ToSql],
-    );
-    match row {
-        Some(row) => {
-            use rusqlite::Row;
-            Ok(Some(MediaItem {
-                id: Some(row.get(0).unwrap()),
-                title: row.get(1).unwrap(),
-                file_path: row.get(2).unwrap(),
-                media_type: row.get(3).unwrap(),
-                file_size: row.get(4).unwrap(),
-                duration: row.get(5).unwrap(),
-                resolution: row.get(6).unwrap(),
-                codec: row.get(7).unwrap(),
-                bitrate: row.get(8).unwrap(),
-                description: row.get(9).unwrap(),
-                rating: row.get(10).unwrap(),
-                year: row.get(11).unwrap(),
-                season: row.get(12).unwrap(),
-                episode: row.get(13).unwrap(),
-                artist_id: row.get(14).unwrap(),
-                tag_ids: row.get(15).unwrap(),
-                cover_path: row.get(16).unwrap(),
-                thumbnail_path: row.get(17).unwrap(),
-                hash: row.get(18).unwrap(),
-                created_at: row.get(19).unwrap(),
-                updated_at: row.get(20).unwrap(),
-            }))
-        }
-        None => Ok(None),
-    }
+        |r| {
+            MediaItem {
+                id: Some(r.get(0).unwrap()),
+                title: r.get(1).unwrap(),
+                file_path: r.get(2).unwrap(),
+                media_type: r.get(3).unwrap(),
+                file_size: r.get(4).unwrap(),
+                duration: r.get(5).unwrap(),
+                resolution: r.get(6).unwrap(),
+                codec: r.get(7).unwrap(),
+                bitrate: r.get(8).unwrap(),
+                description: r.get(9).unwrap(),
+                rating: r.get(10).unwrap(),
+                year: r.get(11).unwrap(),
+                season: r.get(12).unwrap(),
+                episode: r.get(13).unwrap(),
+                artist_id: r.get(14).unwrap(),
+                tag_ids: r.get(15).unwrap(),
+                cover_path: r.get(16).unwrap(),
+                thumbnail_path: r.get(17).unwrap(),
+                hash: r.get(18).unwrap(),
+                created_at: r.get(19).unwrap(),
+                updated_at: r.get(20).unwrap(),
+            }
+        },
+    ))
 }
 
 #[tauri::command]
@@ -88,14 +84,14 @@ pub async fn transcode_video(
     db: State<'_, Database>,
     request: TranscodeRequest,
 ) -> Result<TranscodeResult, String> {
-    let media = db
+    let file_path: String = db
         .query_one(
             "SELECT file_path FROM media_items WHERE id = ?1",
             &[&request.media_id as &dyn rusqlite::ToSql],
+            |r| r.get::<_, String>(0).unwrap(),
         )
         .ok_or_else(|| "媒体项不存在".to_string())?;
 
-    let file_path: String = media.get(0).unwrap();
     let input_path = std::path::Path::new(&file_path);
 
     if !input_path.exists() {
@@ -145,15 +141,18 @@ pub async fn generate_subtitle(
     media_id: i64,
     db: State<'_, Database>,
 ) -> Result<String, String> {
-    let media = db
+    let (file_path, title): (String, String) = db
         .query_one(
             "SELECT file_path, title FROM media_items WHERE id = ?1",
             &[&media_id as &dyn rusqlite::ToSql],
+            |r| {
+                (
+                    r.get::<_, String>(0).unwrap(),
+                    r.get::<_, String>(1).unwrap(),
+                )
+            },
         )
         .ok_or_else(|| "媒体项不存在".to_string())?;
-
-    let file_path: String = media.get(0).unwrap();
-    let title: String = media.get(1).unwrap();
 
     let output_path = engine::video::generate_subtitle(
         std::path::Path::new(&file_path),
@@ -169,19 +168,21 @@ pub async fn generate_subtitle(
 pub fn dedup_videos(db: State<'_, Database>) -> Result<DedupResult, String> {
     // 基于文件哈希去重
     let rows = db
-        .query(
+        .query_map(
             "SELECT id, hash FROM media_items WHERE media_type = 'video' AND hash IS NOT NULL ORDER BY hash",
             &[],
+            |r| {
+                let id: i64 = r.get(0).unwrap();
+                let hash: String = r.get(1).unwrap();
+                (id, hash)
+            },
         )
         .map_err(|e| e.to_string())?;
 
     let mut duplicates = Vec::new();
     let mut hash_groups: std::collections::HashMap<String, Vec<i64>> = std::collections::HashMap::new();
 
-    use rusqlite::Row;
-    for row in rows {
-        let id: i64 = row.get(0).unwrap();
-        let hash: String = row.get(1).unwrap();
+    for (id, hash) in rows {
         hash_groups.entry(hash).or_default().push(id);
     }
 

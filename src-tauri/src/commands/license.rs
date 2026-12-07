@@ -3,11 +3,13 @@ use tauri::State;
 
 #[tauri::command]
 pub fn check_license(db: State<'_, Database>) -> Result<bool, String> {
-    let row = db.query_one(
-        "SELECT COUNT(*) FROM licenses WHERE expires_at IS NULL OR expires_at > datetime('now')",
-        &[],
-    );
-    let count: i64 = row.map(|r| r.get(0).unwrap()).unwrap_or(0);
+    let count: i64 = db
+        .query_one(
+            "SELECT COUNT(*) FROM licenses WHERE expires_at IS NULL OR expires_at > datetime('now')",
+            &[],
+            |r| r.get::<_, i64>(0).unwrap(),
+        )
+        .unwrap_or(0);
     Ok(count > 0)
 }
 

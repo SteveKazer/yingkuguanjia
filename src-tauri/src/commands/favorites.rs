@@ -4,20 +4,19 @@ use tauri::State;
 
 #[tauri::command]
 pub fn get_favorites(user_id: i64, db: State<'_, Database>) -> Result<Vec<Favorite>, String> {
-    let rows = db
-        .query(
-            "SELECT * FROM favorites WHERE user_id = ?1 ORDER BY created_at DESC",
-            &[&user_id as &dyn rusqlite::ToSql],
-        )
-        .map_err(|e| e.to_string())?;
-
-    use rusqlite::Row;
-    Ok(rows.into_iter().map(|r| Favorite {
-        id: Some(r.get(0).unwrap()),
-        user_id: r.get(1).unwrap(),
-        media_id: r.get(2).unwrap(),
-        created_at: r.get(3).unwrap(),
-    }).collect())
+    db.query_map(
+        "SELECT * FROM favorites WHERE user_id = ?1 ORDER BY created_at DESC",
+        &[&user_id as &dyn rusqlite::ToSql],
+        |r| {
+            Favorite {
+                id: Some(r.get(0).unwrap()),
+                user_id: r.get(1).unwrap(),
+                media_id: r.get(2).unwrap(),
+                created_at: r.get(3).unwrap(),
+            }
+        },
+    )
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

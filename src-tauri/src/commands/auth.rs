@@ -5,17 +5,25 @@ use tauri::State;
 
 #[tauri::command]
 pub fn login(req: LoginRequest, db: State<'_, Database>) -> Result<LoginResponse, String> {
-    let row = db.query_one(
+    let row_data = db.query_one(
         "SELECT * FROM users WHERE username = ?1",
         &[&req.username as &dyn rusqlite::ToSql],
+        |r| {
+            (
+                r.get::<_, i64>(0).unwrap(),
+                r.get::<_, String>(1).unwrap(),
+                r.get::<_, String>(2).unwrap(),
+                r.get::<_, String>(3).unwrap(),
+                r.get::<_, Option<String>>(5).unwrap(),
+                r.get::<_, Option<String>>(6).unwrap(),
+                r.get::<_, i64>(7).unwrap() != 0,
+                r.get::<_, Option<String>>(8).unwrap(),
+            )
+        },
     );
 
-    match row {
-        Some(row) => {
-            use rusqlite::Row;
-            let stored_hash: String = row.get(2).unwrap();
-            let salt: String = row.get(3).unwrap();
-
+    match row_data {
+        Some((id, _username, stored_hash, salt, display_name, avatar, is_admin, created_at)) => {
             // 验证密码
             let computed_hash = utils::hash_password(&req.password, &salt);
             if computed_hash != stored_hash {
@@ -23,23 +31,23 @@ pub fn login(req: LoginRequest, db: State<'_, Database>) -> Result<LoginResponse
             }
 
             let user = User {
-                id: Some(row.get(0).unwrap()),
-                username: row.get(1).unwrap(),
-                display_name: row.get(5).unwrap(),
-                avatar: row.get(6).unwrap(),
-                is_admin: row.get(7).unwrap(),
-                created_at: row.get(8).unwrap(),
+                id: Some(id),
+                username: req.username,
+                display_name,
+                avatar,
+                is_admin,
+                created_at,
                 last_login: Some(chrono::Local::now().to_string()),
             };
 
             // 更新最后登录时间
             let _ = db.execute(
                 "UPDATE users SET last_login = datetime('now') WHERE id = ?1",
-                &[&user.id.unwrap() as &dyn rusqlite::ToSql],
+                &[&id as &dyn rusqlite::ToSql],
             );
 
             // 生成 JWT token (简化版)
-            let token = utils::generate_token(user.id.unwrap_or(0), &user.username);
+            let token = utils::generate_token(id, &user.username);
 
             Ok(LoginResponse { token, user })
         }
@@ -53,6 +61,7 @@ pub fn register(req: RegisterRequest, db: State<'_, Database>) -> Result<LoginRe
     let existing = db.query_one(
         "SELECT id FROM users WHERE username = ?1",
         &[&req.username as &dyn rusqlite::ToSql],
+        |r| r.get::<_, i64>(0).unwrap(),
     );
     if existing.is_some() {
         return Err("用户名已存在".to_string());
@@ -100,29 +109,26 @@ pub fn get_current_user(token: String, db: State<'_, Database>) -> Result<Option
 
     // 解码 payload (base64)
     let payload = utils::decode_token_payload(parts[1])?;
-    let user_id = payload.get("uid").and_then(|v| v.parse::<i64>().ok());
+    let user_id = payload
+        .get("uid")
+        .and_then(|v| v.as_str())
+        .and_then(|s| s.parse::<i64>().ok());
 
     match user_id {
         Some(uid) => {
-            let row = db.query_one(
+            Ok(db.query_one(
                 "SELECT * FROM users WHERE id = ?1",
                 &[&uid as &dyn rusqlite::ToSql],
-            );
-            match row {
-                Some(row) => {
-                    use rusqlite::Row;
-                    Ok(Some(User {
-                        id: Some(row.get(0).unwrap()),
-                        username: row.get(1).unwrap(),
-                        display_name: row.get(5).unwrap(),
-                        avatar: row.get(6).unwrap(),
-                        is_admin: row.get(7).unwrap(),
-                        created_at: row.get(8).unwrap(),
-                        last_login: row.get(9).unwrap(),
-                    }))
-                }
-                None => Ok(None),
-            }
+                |r| User {
+                    id: Some(r.get::<_, i64>(0).unwrap()),
+                    username: r.get::<_, String>(1).unwrap(),
+                    display_name: r.get::<_, Option<String>>(5).unwrap(),
+                    avatar: r.get::<_, Option<String>>(6).unwrap(),
+                    is_admin: r.get::<_, i64>(7).unwrap() != 0,
+                    created_at: r.get::<_, Option<String>>(8).unwrap(),
+                    last_login: r.get::<_, Option<String>>(9).unwrap(),
+                },
+            ))
         }
         None => Ok(None),
     }

@@ -21,18 +21,24 @@ impl Database {
         Ok(conn.execute(sql, params)?)
     }
 
-    pub fn query(&self, sql: &str, params: &[&dyn rusqlite::ToSql]) -> Result<Vec<rusqlite::Row>> {
+    pub fn query_map<T, F>(&self, sql: &str, params: &[&dyn rusqlite::ToSql], f: F) -> Result<Vec<T>>
+    where
+        F: Fn(&rusqlite::Row) -> T,
+    {
         let conn = self.conn.lock().unwrap();
         let mut stmt = conn.prepare(sql)?;
-        let rows = stmt.query(params)?;
-        Ok(rows.into_iter().map(|r| r.unwrap()).collect())
+        let results = stmt.query_map(params, f)?;
+        results.collect()
     }
 
-    pub fn query_one(&self, sql: &str, params: &[&dyn rusqlite::ToSql]) -> Option<rusqlite::Row> {
+    pub fn query_one<F, T>(&self, sql: &str, params: &[&dyn rusqlite::ToSql], f: F) -> Option<T>
+    where
+        F: Fn(&rusqlite::Row) -> T,
+    {
         let conn = self.conn.lock().unwrap();
         let mut stmt = conn.prepare(sql).ok()?;
         let mut rows = stmt.query(params).ok()?;
-        rows.next().ok().flatten()
+        rows.next().ok().flatten().map(|row| f(&row))
     }
 
     pub fn last_insert_rowid(&self) -> i64 {

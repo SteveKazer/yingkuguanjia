@@ -10,50 +10,45 @@ pub fn get_novel_list(
 ) -> Result<Vec<Novel>, String> {
     let offset = offset.unwrap_or(0);
     let limit = limit.unwrap_or(50).min(200);
-    let rows = db
-        .query(
-            "SELECT * FROM novels ORDER BY created_at DESC LIMIT ?1 OFFSET ?2",
-            &[&limit as &dyn rusqlite::ToSql, &offset],
-        )
-        .map_err(|e| e.to_string())?;
-
-    use rusqlite::Row;
-    Ok(rows.into_iter().map(|r| Novel {
-        id: Some(r.get(0).unwrap()),
-        title: r.get(1).unwrap(),
-        author: r.get(2).unwrap(),
-        cover_path: r.get(3).unwrap(),
-        description: r.get(4).unwrap(),
-        tags: r.get(5).unwrap(),
-        total_chapters: r.get(6).unwrap(),
-        created_at: r.get(7).unwrap(),
-        updated_at: r.get(8).unwrap(),
-    }).collect())
+    db.query_map(
+        "SELECT * FROM novels ORDER BY created_at DESC LIMIT ?1 OFFSET ?2",
+        &[&limit as &dyn rusqlite::ToSql, &offset],
+        |r| {
+            Novel {
+                id: Some(r.get(0).unwrap()),
+                title: r.get(1).unwrap(),
+                author: r.get(2).unwrap(),
+                cover_path: r.get(3).unwrap(),
+                description: r.get(4).unwrap(),
+                tags: r.get(5).unwrap(),
+                total_chapters: r.get(6).unwrap(),
+                created_at: r.get(7).unwrap(),
+                updated_at: r.get(8).unwrap(),
+            }
+        },
+    )
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub fn get_novel_detail(id: i64, db: State<'_, Database>) -> Result<Option<Novel>, String> {
-    let row = db.query_one(
+    Ok(db.query_one(
         "SELECT * FROM novels WHERE id = ?1",
         &[&id as &dyn rusqlite::ToSql],
-    );
-    match row {
-        Some(row) => {
-            use rusqlite::Row;
-            Ok(Some(Novel {
-                id: Some(row.get(0).unwrap()),
-                title: row.get(1).unwrap(),
-                author: row.get(2).unwrap(),
-                cover_path: row.get(3).unwrap(),
-                description: row.get(4).unwrap(),
-                tags: row.get(5).unwrap(),
-                total_chapters: row.get(6).unwrap(),
-                created_at: row.get(7).unwrap(),
-                updated_at: row.get(8).unwrap(),
-            }))
-        }
-        None => Ok(None),
-    }
+        |r| {
+            Novel {
+                id: Some(r.get(0).unwrap()),
+                title: r.get(1).unwrap(),
+                author: r.get(2).unwrap(),
+                cover_path: r.get(3).unwrap(),
+                description: r.get(4).unwrap(),
+                tags: r.get(5).unwrap(),
+                total_chapters: r.get(6).unwrap(),
+                created_at: r.get(7).unwrap(),
+                updated_at: r.get(8).unwrap(),
+            }
+        },
+    ))
 }
 
 #[tauri::command]
@@ -89,20 +84,19 @@ pub fn save_chapter(
 
 #[tauri::command]
 pub fn get_chapters(novel_id: i64, db: State<'_, Database>) -> Result<Vec<Chapter>, String> {
-    let rows = db
-        .query(
-            "SELECT * FROM chapters WHERE novel_id = ?1 ORDER BY sort_order",
-            &[&novel_id as &dyn rusqlite::ToSql],
-        )
-        .map_err(|e| e.to_string())?;
-
-    use rusqlite::Row;
-    Ok(rows.into_iter().map(|r| Chapter {
-        id: Some(r.get(0).unwrap()),
-        novel_id: r.get(1).unwrap(),
-        title: r.get(2).unwrap(),
-        content: r.get(3).unwrap(),
-        sort_order: r.get(4).unwrap(),
-        created_at: r.get(5).unwrap(),
-    }).collect())
+    db.query_map(
+        "SELECT * FROM chapters WHERE novel_id = ?1 ORDER BY sort_order",
+        &[&novel_id as &dyn rusqlite::ToSql],
+        |r| {
+            Chapter {
+                id: Some(r.get(0).unwrap()),
+                novel_id: r.get(1).unwrap(),
+                title: r.get(2).unwrap(),
+                content: r.get(3).unwrap(),
+                sort_order: r.get(4).unwrap(),
+                created_at: r.get(5).unwrap(),
+            }
+        },
+    )
+    .map_err(|e| e.to_string())
 }
