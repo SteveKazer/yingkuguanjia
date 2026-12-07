@@ -1,6 +1,6 @@
 use crate::models::MediaItem;
-use walkdir::WalkDir;
 use std::path::Path;
+use walkdir::WalkDir;
 
 pub fn scan_directory(dir: &Path) -> anyhow::Result<Vec<MediaItem>> {
     let mut items = Vec::new();

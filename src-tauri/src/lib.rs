@@ -20,10 +20,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             // 初始化数据库
-            let app_data_dir = app
-                .path()
-                .app_data_dir()
-                .expect("无法获取应用数据目录");
+            let app_data_dir = app.path().app_data_dir().expect("无法获取应用数据目录");
 
             std::fs::create_dir_all(&app_data_dir).expect("无法创建应用数据目录");
 
@@ -38,8 +35,8 @@ pub fn run() {
             // 创建系统托盘
             #[cfg(desktop)]
             {
-                use tauri::tray::TrayIconBuilder;
                 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+                use tauri::tray::TrayIconBuilder;
 
                 let show = MenuItem::with_id(app, "show", "显示主窗口", true, None::<&str>)?;
                 let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;

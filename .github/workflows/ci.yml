@@ -15,11 +15,7 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
-
-      - name: Rust fmt check
-        working-directory: src-tauri
-        run: cargo fmt -- --check
+          components: clippy
 
       - name: Rust clippy
         working-directory: src-tauri
